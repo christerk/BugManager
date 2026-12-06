@@ -1,0 +1,53 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
+    <TargetPlatformMinVersion>10.0.17763.0</TargetPlatformMinVersion>
+    <RootNamespace>BugManager</RootNamespace>
+    <AssemblyName>BugManager</AssemblyName>
+
+    <UseWinUI>true</UseWinUI>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <!-- The bee: the .exe's icon in Explorer and the taskbar. -->
+    <ApplicationIcon>Assets\AppIcon.ico</ApplicationIcon>
+
+    <!-- Self-contained WinUI requires a concrete Windows architecture;
+         default plain builds to x64 (SDK props are imported before this, so the
+         override takes effect). -->
+    <Platforms>x64;x86;ARM64</Platforms>
+    <Platform Condition="'$(Platform)' == 'AnyCPU' Or '$(Platform)' == ''">x64</Platform>
+    <RuntimeIdentifiers>win-x64;win-x86;win-arm64</RuntimeIdentifiers>
+
+    <!-- Unpackaged app: runs as a plain .exe, no MSIX / developer mode needed.
+         Self-contained WinUI runtime: no system-wide Windows App SDK runtime install needed. -->
+    <WindowsPackageType>None</WindowsPackageType>
+    <WindowsAppSDKSelfContained>true</WindowsAppSDKSelfContained>
+    <EnableMsixTooling>true</EnableMsixTooling>
+
+    <!-- This project sits at the repo root, so without this the default **/*.cs glob would
+         compile tools/ into the app. -->
+    <DefaultItemExcludes>$(DefaultItemExcludes);tools/**</DefaultItemExcludes>
+
+    <GenerateAssemblyInfo>true</GenerateAssemblyInfo>
+    <Version>1.0.0</Version>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Pinned to the verified-restored stable release (2026-12-05). -->
+    <PackageReference Include="Microsoft.WindowsAppSDK" Version="1.7.260224002" />
+    <PackageReference Include="Microsoft.Windows.SDK.BuildTools" Version="10.0.22621.*" />
+    <!-- MVVM base classes + [ObservableProperty]/[RelayCommand] source generators. -->
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Bee.png is the original drawing; AppIcon.png/.ico are it cropped and centred on a square. -->
+    <Content Include="Assets\AppIcon.png;Assets\AppIcon.ico" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="Assets\Bee.png" />
+  </ItemGroup>
+
+</Project>

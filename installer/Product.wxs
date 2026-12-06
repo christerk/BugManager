@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    The .msi: installs the self-contained publish folder under Program Files, with a Start menu
+    shortcut. The files themselves come from heat (installer/build.ps1) as the AppFiles group.
+    UpgradeCode never changes: it is how a newer version finds and replaces an older one.
+-->
+<Wix xmlns="http://schemas.microsoft.com/wix/2006/wi">
+  <Product
+      Id="*"
+      Name="BugManager"
+      Language="1033"
+      Version="$(var.Version)"
+      Manufacturer="Christer Kaivo-oja"
+      UpgradeCode="6E0B4C1E-5A43-4C8F-9E2A-8B1F7A3D2C51">
+
+    <Package InstallerVersion="500" Compressed="yes" InstallScope="perMachine" Platform="x64"
+             Description="BugManager $(var.Version) — FUMBBL bug tracker" />
+
+    <MajorUpgrade DowngradeErrorMessage="A newer version of BugManager is already installed." />
+    <MediaTemplate EmbedCab="yes" CompressionLevel="high" />
+
+    <Icon Id="AppIcon.ico" SourceFile="$(var.AssetsDir)\AppIcon.ico" />
+    <Property Id="ARPPRODUCTICON" Value="AppIcon.ico" />
+    <Property Id="ARPURLINFOABOUT" Value="https://fumbbl.com/p/bugs" />
+
+    <!--
+        Welcome, then the folder picker, then install. WixUI_InstallDir has a license page between
+        the first two; with no license file to show, Next and Back step over it.
+    -->
+    <Property Id="WIXUI_INSTALLDIR" Value="INSTALLFOLDER" />
+    <UI>
+      <UIRef Id="WixUI_InstallDir" />
+      <Publish Dialog="WelcomeDlg" Control="Next" Event="NewDialog" Value="InstallDirDlg" Order="2">1</Publish>
+      <Publish Dialog="InstallDirDlg" Control="Back" Event="NewDialog" Value="WelcomeDlg" Order="2">1</Publish>
+    </UI>
+
+    <Directory Id="TARGETDIR" Name="SourceDir">
+      <Directory Id="ProgramFiles64Folder">
+        <Directory Id="INSTALLFOLDER" Name="BugManager" />
+      </Directory>
+      <Directory Id="ProgramMenuFolder" />
+    </Directory>
+
+    <DirectoryRef Id="ProgramMenuFolder">
+      <Component Id="StartMenuShortcut" Guid="B3D7A0F2-1C64-4E59-A2B8-5F0C9E7D4A13" Win64="yes">
+        <Shortcut Id="AppShortcut" Name="BugManager" Description="FUMBBL bug tracker"
+                  Target="[INSTALLFOLDER]BugManager.exe" WorkingDirectory="INSTALLFOLDER" Icon="AppIcon.ico" />
+        <RegistryValue Root="HKLM" Key="Software\BugManager" Name="StartMenuShortcut" Type="integer" Value="1" KeyPath="yes" />
+      </Component>
+    </DirectoryRef>
+
+    <Feature Id="Main" Title="BugManager" Level="1">
+      <ComponentGroupRef Id="AppFiles" />
+      <ComponentRef Id="StartMenuShortcut" />
+    </Feature>
+  </Product>
+</Wix>

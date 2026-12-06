@@ -1,0 +1,91 @@
+[
+  {
+    "id": "4801",
+    "ref": null,
+    "status": "new",
+    "reportDate": "2026-11-14 09:12:00",
+    "title": "Player detail opens on the wrong tab",
+    "score": "1",
+    "text": "Two app tags, so the tag axis shows two columns and the status axis shows one card.",
+    "numPosts": 2,
+    "newPosts": 0,
+    "lastPost": 4201,
+    "tags": [
+      ["App / Website", null],
+      ["App / FFB", null]
+    ]
+  },
+  {
+    "id": "4802",
+    "ref": null,
+    "status": "Retest",
+    "reportDate": "2026-11-03 17:40:11",
+    "title": "Block value still computed with the old rule",
+    "score": "5",
+    "text": "Capitalised the way the tracker spells it, to check it joins the lower-case reports.",
+    "numPosts": 9,
+    "newPosts": 1,
+    "lastPost": 4212,
+    "tags": [
+      ["App / Website", null]
+    ]
+  },
+  {
+    "id": "4803",
+    "ref": null,
+    "status": "retest",
+    "reportDate": "2026-10-28 12:02:55",
+    "title": "Inducement cost not deducted in the offline sheet",
+    "score": "0",
+    "text": "No tags at all: the tag axis has to call this Ungrouped, the status axis has nowhere to put it wrong.",
+    "numPosts": 1,
+    "newPosts": 0,
+    "lastPost": 4213,
+    "tags": []
+  },
+  {
+    "id": "4804",
+    "ref": null,
+    "status": "closed",
+    "reportDate": "2026-09-19 21:33:07",
+    "title": "Screenshot upload rejects a perfectly good png",
+    "score": "3",
+    "text": "Closed, so it sits after the live ones.",
+    "numPosts": 4,
+    "newPosts": 0,
+    "lastPost": 4220,
+    "tags": [
+      ["App / FFB", null]
+    ]
+  },
+  {
+    "id": "4805",
+    "ref": null,
+    "status": "duplicated",
+    "reportDate": "2026-08-30 08:05:44",
+    "title": "Re-roll button does nothing on the second roll",
+    "score": "2",
+    "text": "A status the app has never seen, so it should still get a column, after the known ones.",
+    "numPosts": 2,
+    "newPosts": 0,
+    "lastPost": 4231,
+    "tags": [
+      ["App / Website", null]
+    ]
+  },
+  {
+    "id": "4806",
+    "ref": null,
+    "status": "",
+    "reportDate": "2026-08-12 15:26:30",
+    "title": "Status missing altogether on an imported report",
+    "score": "0",
+    "text": "The tracker has left this blank, and a blank status still has to show somewhere.",
+    "numPosts": 0,
+    "newPosts": 0,
+    "lastPost": 0,
+    "tags": [
+      ["App / FFBStats", null]
+    ]
+  }
+]

@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    The setup .exe: a WiX bootstrapper around the .msi, for people who expect a setup program.
+    It installs and uninstalls exactly what the .msi does. Its UpgradeCode is its own, never changed.
+-->
+<Wix xmlns="http://schemas.microsoft.com/wix/2006/wi"
+     xmlns:bal="http://schemas.microsoft.com/wix/BalExtension">
+  <Bundle
+      Name="BugManager"
+      Version="$(var.Version)"
+      Manufacturer="Christer Kaivo-oja"
+      UpgradeCode="0F4A9D27-83C6-4B1E-9D5A-C2E61B7F3A88"
+      IconSourceFile="$(var.AssetsDir)\AppIcon.ico"
+      AboutUrl="https://fumbbl.com/p/bugs">
+
+    <!-- HyperlinkLicense with no URL: the standard setup screen, without a license line. -->
+    <BootstrapperApplicationRef Id="WixStandardBootstrapperApplication.HyperlinkLicense">
+      <bal:WixStandardBootstrapperApplication LicenseUrl="" ShowVersion="yes" />
+    </BootstrapperApplicationRef>
+
+    <Chain>
+      <MsiPackage SourceFile="$(var.MsiPath)" DisplayInternalUI="no" Compressed="yes" />
+    </Chain>
+  </Bundle>
+</Wix>

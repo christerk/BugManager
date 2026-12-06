@@ -1,0 +1,494 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<!-- The settings dialog: pages down the left, the chosen page on the right. -->
+<UserControl
+    x:Class="BugManager.Views.SettingsDialog"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:helpers="using:BugManager.Helpers">
+    <UserControl.Resources>
+        <!-- One settings page: a readable column on the left of the page area. -->
+        <Style x:Key="SettingsPageStyle" TargetType="StackPanel">
+            <Setter Property="Width" Value="560" />
+            <Setter Property="HorizontalAlignment" Value="Left" />
+            <Setter Property="Spacing" Value="16" />
+        </Style>
+    </UserControl.Resources>
+
+    <!--
+        Settings, as a dialog over everything: the pages down the left, the chosen page on the
+        right. Esc, the close button or a click on the dimmed backdrop shuts it; settings apply
+        as they change (virtual tags on Apply, or on closing).
+    -->
+    <Grid
+        x:Name="Backdrop"
+        Background="#B3101114"
+        Tapped="OnSettingsBackdropTapped"
+        Visibility="{Binding IsSettingsOpen, Converter={StaticResource VisibleWhenTrue}}">
+        <Border
+            MaxWidth="1180"
+            MaxHeight="820"
+            Margin="40"
+            Background="{StaticResource DetailPanelBrush}"
+            BorderBrush="{StaticResource HairlineBrush}"
+            BorderThickness="1"
+            CornerRadius="12">
+            <Grid ColumnDefinitions="220,*">
+                <Border
+                    Padding="12,20,12,12"
+                    Background="{StaticResource HeaderSurfaceBrush}"
+                    BorderBrush="{StaticResource HairlineBrush}"
+                    BorderThickness="0,0,1,0"
+                    CornerRadius="12,0,0,12">
+                    <StackPanel Spacing="12">
+                        <TextBlock
+                            Margin="12,0,0,0"
+                            FontSize="20"
+                            FontWeight="SemiBold"
+                            Foreground="{StaticResource InkPrimaryBrush}"
+                            Text="Settings" />
+                        <ListView
+                            AutomationProperties.Name="Settings pages"
+                            SelectedIndex="{Binding SettingsPageIndex, Mode=TwoWay}"
+                            SelectionMode="Single">
+                        <ListViewItem>
+                            <StackPanel Orientation="Horizontal" Spacing="12">
+                                <FontIcon FontSize="16" Glyph="&#xE8D2;" />
+                                <TextBlock Text="Text size" />
+                            </StackPanel>
+                        </ListViewItem>
+                        <ListViewItem>
+                            <StackPanel Orientation="Horizontal" Spacing="12">
+                                <FontIcon FontSize="16" Glyph="&#xE8A9;" />
+                                <TextBlock Text="Group by" />
+                            </StackPanel>
+                        </ListViewItem>
+                        <ListViewItem>
+                            <StackPanel Orientation="Horizontal" Spacing="12">
+                                <FontIcon FontSize="16" Glyph="&#xE8EC;" />
+                                <TextBlock Text="Virtual tags" />
+                            </StackPanel>
+                        </ListViewItem>
+                        <ListViewItem>
+                            <StackPanel Orientation="Horizontal" Spacing="12">
+                                <FontIcon FontSize="16" Glyph="&#xE77B;" />
+                                <TextBlock Text="Account" />
+                            </StackPanel>
+                        </ListViewItem>
+                        <ListViewItem>
+                            <StackPanel Orientation="Horizontal" Spacing="12">
+                                <FontIcon FontSize="16" Glyph="&#xE8C1;" />
+                                <TextBlock Text="Translation" />
+                            </StackPanel>
+                        </ListViewItem>
+                        </ListView>
+                    </StackPanel>
+                </Border>
+
+                <Grid Grid.Column="1" RowDefinitions="Auto,*">
+                    <Grid Margin="28,18,16,6" ColumnDefinitions="*,Auto">
+                        <TextBlock
+                            VerticalAlignment="Center"
+                            FontSize="20"
+                            FontWeight="SemiBold"
+                            Foreground="{StaticResource InkPrimaryBrush}"
+                            Text="{Binding SettingsPageTitle}" />
+                        <Button
+                            Grid.Column="1"
+                            Width="36"
+                            Height="32"
+                            AutomationProperties.Name="Close settings"
+                            Command="{Binding CloseSettingsCommand}"
+                            ToolTipService.ToolTip="Close (Esc)">
+                            <FontIcon FontSize="14" Glyph="&#xE711;" />
+                        </Button>
+                    </Grid>
+
+                    <ScrollViewer Grid.Row="1" Padding="28,8,28,28" VerticalScrollBarVisibility="Auto">
+                        <Grid>
+                            <StackPanel
+                                Style="{StaticResource SettingsPageStyle}"
+                                Visibility="{Binding IsAppearancePage, Converter={StaticResource VisibleWhenTrue}}">
+                                    <StackPanel Spacing="2">
+                                        <Grid ColumnDefinitions="*,Auto">
+                                            <TextBlock Text="Board cards and columns" />
+                                            <TextBlock
+                                                Grid.Column="1"
+                                                Foreground="{StaticResource InkSecondaryBrush}"
+                                                Text="{Binding BoardSizeLabel, Source={StaticResource Type}}" />
+                                        </Grid>
+                                        <Slider
+                                            AutomationProperties.Name="Board text size"
+                                            Maximum="24"
+                                            Minimum="12"
+                                            StepFrequency="1"
+                                            Value="{Binding BoardSize, Source={StaticResource Type}, Mode=TwoWay}" />
+                                    </StackPanel>
+
+                                    <StackPanel Spacing="2">
+                                        <Grid ColumnDefinitions="*,Auto">
+                                            <TextBlock Text="Report and comments" />
+                                            <TextBlock
+                                                Grid.Column="1"
+                                                Foreground="{StaticResource InkSecondaryBrush}"
+                                                Text="{Binding ReadingSizeLabel, Source={StaticResource Type}}" />
+                                        </Grid>
+                                        <Slider
+                                            AutomationProperties.Name="Report text size"
+                                            Maximum="24"
+                                            Minimum="12"
+                                            StepFrequency="1"
+                                            Value="{Binding ReadingSize, Source={StaticResource Type}, Mode=TwoWay}" />
+                                    </StackPanel>
+
+                                    <Button
+                                        HorizontalAlignment="Right"
+                                        Click="OnResetTextSizes"
+                                        Content="Reset to defaults" />
+                            </StackPanel>
+
+                            <StackPanel
+                                Style="{StaticResource SettingsPageStyle}"
+                                Visibility="{Binding IsBoardPage, Converter={StaticResource VisibleWhenTrue}}">
+                                    <!--
+                                        Which tag categories the Group by menu offers. Status is
+                                        always offered and App has its own buttons, so neither
+                                        is listed.
+                                    -->
+                                    <StackPanel Spacing="6">
+                                        <TextBlock
+                                            Foreground="{StaticResource InkSecondaryBrush}"
+                                            Text="Untick a category to leave it out of the Group by menu. Status is always offered."
+                                            TextWrapping="Wrap" />
+                                        <TextBlock
+                                            Foreground="{StaticResource InkTertiaryBrush}"
+                                            Text="Categories appear once the tag list has loaded."
+                                            Visibility="{Binding HasCategoryToggles, Converter={StaticResource VisibleWhenFalse}}" />
+                                        <ItemsRepeater ItemsSource="{Binding CategoryToggles}">
+                                            <ItemsRepeater.Layout>
+                                                <UniformGridLayout
+                                                    ItemsStretch="Fill"
+                                                    MaximumRowsOrColumns="2"
+                                                    MinColumnSpacing="8"
+                                                    MinItemWidth="140" />
+                                            </ItemsRepeater.Layout>
+                                            <ItemsRepeater.ItemTemplate>
+                                                <DataTemplate>
+                                                    <CheckBox
+                                                        MinWidth="0"
+                                                        Content="{Binding Name}"
+                                                        IsChecked="{Binding IsShown, Mode=TwoWay}" />
+                                                </DataTemplate>
+                                            </ItemsRepeater.ItemTemplate>
+                                        </ItemsRepeater>
+                                    </StackPanel>
+                            </StackPanel>
+
+                            <!--
+                                Virtual tags: categories the app computes from two real ones by a
+                                table, never sent to FUMBBL. The list on the left, the one picked
+                                on the right; Apply (or closing the settings) puts the draft in force.
+                            -->
+                            <Grid
+                                DataContext="{Binding VirtualTagSettings}"
+                                RowDefinitions="Auto,*,Auto"
+                                RowSpacing="14"
+                                Visibility="{Binding DataContext.IsVirtualTagsPage, ElementName=Backdrop, Converter={StaticResource VisibleWhenTrue}}">
+                                <TextBlock
+                                    MaxWidth="720"
+                                    HorizontalAlignment="Left"
+                                    Foreground="{StaticResource InkSecondaryBrush}"
+                                    Text="A virtual tag is worked out from two of a report's tag categories by a table you fill in — say a Priority from Complexity and Severity. It shows on the board, in Group by, in the filters and in the report pane like any tag, but it is never sent to FUMBBL."
+                                    TextWrapping="Wrap" />
+
+                                <Grid Grid.Row="1" ColumnDefinitions="170,*" ColumnSpacing="20">
+                                    <StackPanel Spacing="8">
+                                        <ListView
+                                            MinHeight="120"
+                                            AutomationProperties.Name="Virtual tags"
+                                            BorderBrush="{StaticResource HairlineBrush}"
+                                            BorderThickness="1"
+                                            CornerRadius="6"
+                                            ItemsSource="{Binding Tags}"
+                                            SelectedItem="{Binding Selected, Mode=TwoWay}"
+                                            SelectionMode="Single">
+                                            <ListView.ItemTemplate>
+                                                <DataTemplate>
+                                                    <TextBlock Text="{Binding DisplayName}" />
+                                                </DataTemplate>
+                                            </ListView.ItemTemplate>
+                                        </ListView>
+                                        <TextBlock
+                                            Foreground="{StaticResource InkTertiaryBrush}"
+                                            Text="None yet."
+                                            Visibility="{Binding HasTags, Converter={StaticResource VisibleWhenFalse}}" />
+                                        <StackPanel Orientation="Horizontal" Spacing="8">
+                                            <Button Command="{Binding AddCommand}">
+                                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                                    <FontIcon FontSize="12" Glyph="&#xE710;" />
+                                                    <TextBlock Text="New" />
+                                                </StackPanel>
+                                            </Button>
+                                            <Button Command="{Binding DeleteCommand}" Content="Delete" />
+                                        </StackPanel>
+                                    </StackPanel>
+
+                                    <StackPanel
+                                        Grid.Column="1"
+                                        DataContext="{Binding Selected}"
+                                        Spacing="14"
+                                        Visibility="{Binding DataContext.HasSelection, ElementName=VirtualTagsBottomBar, Converter={StaticResource VisibleWhenTrue}}">
+                                        <Grid ColumnDefinitions="200,*" ColumnSpacing="12">
+                                            <TextBox
+                                                AutomationProperties.Name="Virtual tag name"
+                                                Header="Name"
+                                                Text="{Binding Name, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                                            <TextBox
+                                                Grid.Column="1"
+                                                AutomationProperties.Name="Virtual tag values"
+                                                Header="Values, lowest first, separated by commas"
+                                                PlaceholderText="Low, Medium, High"
+                                                Text="{Binding ValuesText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                                        </Grid>
+                                        <Grid ColumnDefinitions="200,200,*" ColumnSpacing="12">
+                                            <ComboBox
+                                                HorizontalAlignment="Stretch"
+                                                AutomationProperties.Name="Rows category"
+                                                Header="Rows"
+                                                ItemsSource="{Binding Categories}"
+                                                SelectedItem="{Binding RowCategory, Mode=TwoWay}" />
+                                            <ComboBox
+                                                Grid.Column="1"
+                                                HorizontalAlignment="Stretch"
+                                                AutomationProperties.Name="Columns category"
+                                                Header="Columns"
+                                                ItemsSource="{Binding Categories}"
+                                                SelectedItem="{Binding ColumnCategory, Mode=TwoWay}" />
+                                        </Grid>
+
+                                        <!-- The table: a menu per cell, tinted from the first value (green) to the last (red). -->
+                                        <ScrollViewer
+                                            HorizontalScrollBarVisibility="Auto"
+                                            HorizontalScrollMode="Auto"
+                                            VerticalScrollBarVisibility="Disabled"
+                                            VerticalScrollMode="Disabled"
+                                            Visibility="{Binding HasTable, Converter={StaticResource VisibleWhenTrue}}">
+                                            <StackPanel Padding="0,0,0,12" Spacing="2">
+                                                <StackPanel Orientation="Horizontal">
+                                                    <TextBlock
+                                                        Width="110"
+                                                        VerticalAlignment="Bottom"
+                                                        Foreground="{StaticResource InkTertiaryBrush}"
+                                                        Text="{Binding RowCaption}" />
+                                                    <TextBlock
+                                                        Foreground="{StaticResource InkTertiaryBrush}"
+                                                        Text="{Binding ColumnCaption}" />
+                                                </StackPanel>
+                                                <StackPanel Orientation="Horizontal">
+                                                    <Border Width="110" />
+                                                    <ItemsControl ItemsSource="{Binding ColumnHeaders}">
+                                                        <ItemsControl.ItemsPanel>
+                                                            <ItemsPanelTemplate>
+                                                                <StackPanel Orientation="Horizontal" />
+                                                            </ItemsPanelTemplate>
+                                                        </ItemsControl.ItemsPanel>
+                                                        <ItemsControl.ItemTemplate>
+                                                            <DataTemplate>
+                                                                <TextBlock
+                                                                    Width="104"
+                                                                    Margin="2,0"
+                                                                    FontWeight="SemiBold"
+                                                                    Text="{Binding}"
+                                                                    TextAlignment="Center"
+                                                                    TextTrimming="CharacterEllipsis" />
+                                                            </DataTemplate>
+                                                        </ItemsControl.ItemTemplate>
+                                                    </ItemsControl>
+                                                </StackPanel>
+                                                <ItemsControl ItemsSource="{Binding Rows}">
+                                                    <ItemsControl.ItemTemplate>
+                                                        <DataTemplate>
+                                                            <StackPanel Orientation="Horizontal">
+                                                                <TextBlock
+                                                                    Width="110"
+                                                                    VerticalAlignment="Center"
+                                                                    FontWeight="SemiBold"
+                                                                    Text="{Binding Heading}"
+                                                                    TextTrimming="CharacterEllipsis" />
+                                                                <ItemsControl ItemsSource="{Binding Cells}">
+                                                                    <ItemsControl.ItemsPanel>
+                                                                        <ItemsPanelTemplate>
+                                                                            <StackPanel Orientation="Horizontal" />
+                                                                        </ItemsPanelTemplate>
+                                                                    </ItemsControl.ItemsPanel>
+                                                                    <ItemsControl.ItemTemplate>
+                                                                        <DataTemplate>
+                                                                            <Border
+                                                                                Width="104"
+                                                                                Margin="2"
+                                                                                Background="{Binding Shade, Converter={StaticResource ShadeToBrush}}"
+                                                                                CornerRadius="4">
+                                                                                <ComboBox
+                                                                                    HorizontalAlignment="Stretch"
+                                                                                    AutomationProperties.Name="{Binding}"
+                                                                                    Background="Transparent"
+                                                                                    ItemsSource="{Binding Choices}"
+                                                                                    SelectedItem="{Binding Value, Mode=TwoWay}" />
+                                                                            </Border>
+                                                                        </DataTemplate>
+                                                                    </ItemsControl.ItemTemplate>
+                                                                </ItemsControl>
+                                                            </StackPanel>
+                                                        </DataTemplate>
+                                                    </ItemsControl.ItemTemplate>
+                                                </ItemsControl>
+                                            </StackPanel>
+                                        </ScrollViewer>
+                                        <TextBlock
+                                            Foreground="{StaticResource InkTertiaryBrush}"
+                                            Text="Pick a category for the rows and one for the columns to fill in the table."
+                                            Visibility="{Binding HasTable, Converter={StaticResource VisibleWhenFalse}}" />
+                                    </StackPanel>
+                                </Grid>
+
+                                <Grid
+                                    x:Name="VirtualTagsBottomBar"
+                                    Grid.Row="2"
+                                    ColumnDefinitions="*,Auto,Auto"
+                                    ColumnSpacing="8">
+                                    <TextBlock
+                                        VerticalAlignment="Center"
+                                        Foreground="{StaticResource InkSecondaryBrush}"
+                                        Text="{Binding StatusText}"
+                                        TextWrapping="Wrap" />
+                                    <Button Grid.Column="1" Command="{Binding RevertCommand}" Content="Revert" />
+                                    <Button
+                                        Grid.Column="2"
+                                        Command="{Binding ApplyCommand}"
+                                        Content="Apply"
+                                        Style="{StaticResource AccentButtonStyle}" />
+                                </Grid>
+                            </Grid>
+
+                            <StackPanel
+                                Style="{StaticResource SettingsPageStyle}"
+                                Visibility="{Binding IsAccountPage, Converter={StaticResource VisibleWhenTrue}}">
+                                    <!--
+                                        The OAuth client the app signs in with. The id and
+                                        secret go to Windows Credential Manager, never to the
+                                        settings file; the secret box is for typing a new one
+                                        and never shows the saved one.
+                                    -->
+                                    <StackPanel Spacing="8">
+                                        <TextBlock
+                                            Foreground="{StaticResource InkSecondaryBrush}"
+                                            Text="Sign in with an OAuth client from your FUMBBL account. The id and secret are kept in Windows Credential Manager."
+                                            TextWrapping="Wrap" />
+                                        <TextBox
+                                            AutomationProperties.Name="OAuth client id"
+                                            Header="Client id"
+                                            Text="{Binding Account.ClientId, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                                        <PasswordBox
+                                            AutomationProperties.Name="OAuth client secret"
+                                            Header="Client secret"
+                                            Password="{Binding Account.ClientSecret, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                            PlaceholderText="{Binding Account.SecretPlaceholder}" />
+                                        <TextBox
+                                            AutomationProperties.Name="Token endpoint"
+                                            Header="Token endpoint"
+                                            PlaceholderText="{Binding Account.DefaultTokenEndpoint}"
+                                            Text="{Binding Account.TokenEndpoint, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+
+                                        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
+                                            <ProgressRing
+                                                Width="16"
+                                                Height="16"
+                                                VerticalAlignment="Top"
+                                                Margin="0,2,0,0"
+                                                IsActive="{Binding Account.IsChecking}"
+                                                Visibility="{Binding Account.IsChecking, Converter={StaticResource VisibleWhenTrue}}" />
+                                            <TextBlock
+                                                Grid.Column="1"
+                                                Foreground="{StaticResource InkSecondaryBrush}"
+                                                Text="{Binding Account.StatusText}"
+                                                TextWrapping="Wrap" />
+                                        </Grid>
+
+                                        <StackPanel
+                                            HorizontalAlignment="Right"
+                                            Orientation="Horizontal"
+                                            Spacing="8">
+                                            <Button Command="{Binding Account.RemoveCommand}" Content="Remove" />
+                                            <Button Command="{Binding Account.CheckCommand}" Content="Test" />
+                                            <Button
+                                                Command="{Binding Account.SaveCommand}"
+                                                Content="Save and sign in"
+                                                Style="{StaticResource AccentButtonStyle}" />
+                                        </StackPanel>
+                                    </StackPanel>
+                            </StackPanel>
+
+                            <StackPanel
+                                Style="{StaticResource SettingsPageStyle}"
+                                Visibility="{Binding IsTranslationPage, Converter={StaticResource VisibleWhenTrue}}">
+                                    <!--
+                                        The OpenAI-compatible server behind the Translate links.
+                                        The key goes to Windows Credential Manager; the address
+                                        and model to the settings file.
+                                    -->
+                                    <StackPanel Spacing="8">
+                                        <TextBlock
+                                            Foreground="{StaticResource InkSecondaryBrush}"
+                                            Text="Translate reports and comments to English with any server that speaks the OpenAI API: OpenAI itself, or a local one such as Ollama or LM Studio. The key is kept in Windows Credential Manager."
+                                            TextWrapping="Wrap" />
+                                        <TextBox
+                                            AutomationProperties.Name="Translation server address"
+                                            Header="Server"
+                                            PlaceholderText="{Binding Translation.DefaultBaseUrl}"
+                                            Text="{Binding Translation.BaseUrl, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                                        <TextBox
+                                            AutomationProperties.Name="Translation model"
+                                            Header="Model"
+                                            PlaceholderText="{Binding Translation.DefaultModel}"
+                                            Text="{Binding Translation.Model, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                                        <PasswordBox
+                                            AutomationProperties.Name="Translation API key"
+                                            Header="API key"
+                                            Password="{Binding Translation.ApiKey, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                            PlaceholderText="{Binding Translation.KeyPlaceholder}" />
+
+                                        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
+                                            <ProgressRing
+                                                Width="16"
+                                                Height="16"
+                                                Margin="0,2,0,0"
+                                                VerticalAlignment="Top"
+                                                IsActive="{Binding Translation.IsTesting}"
+                                                Visibility="{Binding Translation.IsTesting, Converter={StaticResource VisibleWhenTrue}}" />
+                                            <TextBlock
+                                                Grid.Column="1"
+                                                Foreground="{StaticResource InkSecondaryBrush}"
+                                                IsTextSelectionEnabled="True"
+                                                Text="{Binding Translation.StatusText}"
+                                                TextWrapping="Wrap" />
+                                        </Grid>
+
+                                        <StackPanel
+                                            HorizontalAlignment="Right"
+                                            Orientation="Horizontal"
+                                            Spacing="8">
+                                            <Button Command="{Binding Translation.RemoveCommand}" Content="Turn off" />
+                                            <Button Command="{Binding Translation.TestCommand}" Content="Test" />
+                                            <Button
+                                                Command="{Binding Translation.SaveCommand}"
+                                                Content="Save"
+                                                Style="{StaticResource AccentButtonStyle}" />
+                                        </StackPanel>
+                                    </StackPanel>
+                            </StackPanel>
+                        </Grid>
+                    </ScrollViewer>
+                </Grid>
+            </Grid>
+        </Border>
+    </Grid>
+</UserControl>

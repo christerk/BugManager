@@ -1,0 +1,50 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<!-- An attachment enlarged over the window. -->
+<UserControl
+    x:Class="BugManager.Views.ImageViewer"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:helpers="using:BugManager.Helpers">
+    <!--
+        The enlarged attachment, over everything. Clicking the dimmed backdrop or the picture, the
+        close button, or Esc shuts it; the report stays open underneath.
+    -->
+    <Grid
+        x:Name="Backdrop"
+        Background="#D9101114"
+        Tapped="OnImageViewerTapped"
+        Visibility="{Binding IsImageViewerOpen, Converter={StaticResource VisibleWhenTrue}}">
+        <ProgressRing
+            Width="36"
+            Height="36"
+            IsActive="{Binding IsImageViewerOpen}" />
+
+        <!--
+            Uniform shrinks a large picture to fit; ImageOpened caps it at its own size so a small
+            one isn't blown up (WinUI's Image has no StretchDirection).
+        -->
+        <Image
+            x:Name="ViewerImage"
+            Margin="48,64,48,48"
+            ImageOpened="OnViewerImageOpened"
+            Source="{Binding ViewedImage.ImageUri, Converter={StaticResource FullImageSource}}"
+            Stretch="Uniform" />
+
+        <StackPanel
+            Margin="16"
+            HorizontalAlignment="Right"
+            VerticalAlignment="Top"
+            Orientation="Horizontal"
+            Spacing="8">
+            <HyperlinkButton Content="Open in browser" NavigateUri="{Binding ViewedImage.ImageUri}" />
+            <Button
+                Width="36"
+                Height="32"
+                AutomationProperties.Name="Close image"
+                Command="{Binding CloseImageCommand}"
+                ToolTipService.ToolTip="Close (Esc)">
+                <FontIcon FontSize="14" Glyph="&#xE711;" />
+            </Button>
+        </StackPanel>
+    </Grid>
+</UserControl>

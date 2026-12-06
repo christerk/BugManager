@@ -1,0 +1,99 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Window
+    x:Class="BugManager.MainWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:helpers="using:BugManager.Helpers"
+    xmlns:views="using:BugManager.Views"
+    Title="BugManager — FUMBBL bug tracker">
+    <!--
+        Window size is set in code: Microsoft.UI.Xaml.Window has no Width/Height in the 1.7
+        Windows App SDK, so AppWindow.Resize is the way to open at a usable size.
+    -->
+
+    <!--
+        The dark theme is asked for rather than inherited, so the window looks the same whatever
+        the rest of Windows is set to, and the ink and surface colours below always match it.
+
+        Layout: the board fills the window and the report slides in over its right-hand side, which
+        leaves the column you clicked in as a narrow strip on the left — the board stays in view
+        while you read, and one scroll moves you back to where you were.
+    -->
+    <Grid
+        x:Name="RootGrid"
+        Background="{StaticResource AppSurfaceBrush}"
+        RequestedTheme="Dark"
+        RowDefinitions="Auto,Auto,*">
+
+        <!-- ============ Header: title, filter, actions; then group-by and app filters ============ -->
+        <views:HeaderBar />
+
+        <!-- ============ API errors ============ -->
+        <Border
+            Grid.Row="1"
+            Margin="16,10,16,0"
+            Padding="10,8"
+            CornerRadius="6"
+            Background="{ThemeResource SystemFillColorCriticalBackgroundBrush}"
+            Visibility="{Binding HasError, Converter={StaticResource VisibleWhenTrue}}">
+            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
+                <FontIcon
+                    VerticalAlignment="Top"
+                    FontSize="14"
+                    Foreground="{ThemeResource SystemFillColorCriticalBrush}"
+                    Glyph="&#xE783;" />
+                <!-- The red icon carries the alarm; the text only has to be readable. -->
+                <TextBlock
+                    Grid.Column="1"
+                    Style="{StaticResource LeadTextBlockStyle}"
+                    Text="{Binding ErrorMessage}" />
+            </Grid>
+        </Border>
+
+        <!-- ============ The board, and the pane that slides over it ============ -->
+        <Grid Grid.Row="2" Margin="0,12,0,0">
+
+            <views:BoardView x:Name="Board" />
+
+            <!-- Empty board. -->
+            <TextBlock
+                Margin="20"
+                HorizontalAlignment="Center"
+                VerticalAlignment="Center"
+                Style="{StaticResource LeadTextBlockStyle}"
+                Text="No reports match the filters."
+                TextAlignment="Center"
+                Visibility="{Binding HasNoResults, Converter={StaticResource VisibleWhenTrue}}" />
+
+            <!--
+                The report, in a sheet over the board's right side. Width and slide are code's
+                business: the width follows the window, and the slide animates the transform below.
+                Collapsed until a card is clicked, so nothing is fetched for a report nobody asked
+                to read.
+            -->
+            <Border
+                x:Name="DetailPane"
+                Width="640"
+                HorizontalAlignment="Right"
+                VerticalAlignment="Stretch"
+                Background="{StaticResource DetailPanelBrush}"
+                BorderBrush="{StaticResource HairlineBrush}"
+                BorderThickness="1,0,0,0"
+                CornerRadius="12,0,0,12"
+                Opacity="1"
+                Visibility="Collapsed">
+                <Border.RenderTransform>
+                    <TranslateTransform x:Name="DetailShift" X="1400" />
+                </Border.RenderTransform>
+
+                <!-- Fixed width so the text doesn't reflow while the sheet is on the move. -->
+                <views:ReportPane x:Name="DetailContent" Width="640" />
+            </Border>
+        </Grid>
+
+        <!-- Over everything: the enlarged attachment, the settings, and a question waiting for an answer. -->
+        <views:ImageViewer Grid.RowSpan="3" />
+        <views:SettingsDialog Grid.RowSpan="3" />
+        <views:ConfirmDialog Grid.RowSpan="3" />
+    </Grid>
+</Window>

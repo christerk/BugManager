@@ -1,0 +1,8 @@
+* text=auto
+
+# Run by bash on Linux (tools/uicheck): CRLF would break them.
+*.sh text eol=lf
+*.py text eol=lf
+
+*.png binary
+*.ico binary

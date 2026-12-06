@@ -1,0 +1,300 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<!-- The window's header: title, search, account and settings; then Group by, the app buttons and the filter pills. -->
+<UserControl
+    x:Class="BugManager.Views.HeaderBar"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:helpers="using:BugManager.Helpers">
+    <!--
+        One lifted band with a hairline under it, so the controls read as the window's header
+        rather than as loose widgets floating over the board. Two lines: who/what and the
+        actions on the first, the two "which reports" choices on the second.
+    -->
+    <Border
+        Padding="20,14,16,12"
+        Background="{StaticResource HeaderSurfaceBrush}"
+        BorderBrush="{StaticResource HairlineBrush}"
+        BorderThickness="0,0,0,1">
+        <StackPanel Spacing="12">
+            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="16">
+
+                <!-- App mark (the app's own icon, the bee), title, and the result count underneath. -->
+                <StackPanel Orientation="Horizontal" Spacing="12">
+                    <Image
+                        Width="40"
+                        Height="40"
+                        VerticalAlignment="Center"
+                        Source="ms-appx:///Assets/AppIcon.png" />
+                    <StackPanel VerticalAlignment="Center" Spacing="1">
+                        <TextBlock
+                            FontSize="19"
+                            FontWeight="SemiBold"
+                            Foreground="{StaticResource InkPrimaryBrush}"
+                            Text="FUMBBL Bugs" />
+                        <TextBlock
+                            FontSize="13"
+                            Foreground="{StaticResource InkSecondaryBrush}"
+                            Text="{Binding StatusText}" />
+                    </StackPanel>
+                </StackPanel>
+
+                <!--
+                    Free-text search of the reports' titles and opening text, forgiving about
+                    typos. The board follows as you type (after a short pause; Enter at once).
+                    Kept in step with the view model in code-behind rather than bound, so the
+                    pause decides when a search happens rather than every keystroke.
+                -->
+                <AutoSuggestBox
+                    x:Name="SearchBox"
+                    Grid.Column="1"
+                    Width="360"
+                    HorizontalAlignment="Right"
+                    VerticalAlignment="Center"
+                    AutomationProperties.Name="Search reports"
+                    PlaceholderText="Search titles and text, e.g. trickster gaze"
+                    QueryIcon="Find"
+                    ToolTipService.ToolTip="Finds reports whose title or text has every word, allowing for typos; best matches first" />
+
+                <StackPanel
+                    Grid.Column="2"
+                    VerticalAlignment="Center"
+                    Orientation="Horizontal"
+                    Spacing="2">
+                    <!--
+                        Who the app is acting as, once signed in; a warning when saved
+                        credentials don't work. Nothing at all when no account is set up.
+                    -->
+                    <StackPanel
+                        Margin="8,0,6,0"
+                        VerticalAlignment="Center"
+                        Orientation="Horizontal"
+                        Spacing="6"
+                        ToolTipService.ToolTip="{Binding Account.StatusText}"
+                        Visibility="{Binding Account.IsSignedIn, Converter={StaticResource VisibleWhenTrue}}">
+                        <FontIcon
+                            FontSize="14"
+                            Foreground="{StaticResource InkSecondaryBrush}"
+                            Glyph="&#xE77B;" />
+                        <TextBlock
+                            FontSize="13"
+                            Foreground="{StaticResource InkSecondaryBrush}"
+                            Text="{Binding Account.BadgeText}" />
+                    </StackPanel>
+                    <FontIcon
+                        Margin="8,0,6,0"
+                        VerticalAlignment="Center"
+                        FontSize="16"
+                        Foreground="#E8A33D"
+                        Glyph="&#xE7BA;"
+                        ToolTipService.ToolTip="{Binding Account.StatusText}"
+                        Visibility="{Binding Account.HasProblem, Converter={StaticResource VisibleWhenTrue}}" />
+
+                    <!-- Reload: the icon gives way to a spinner while the list is loading. -->
+                    <Button
+                        Width="40"
+                        Height="36"
+                        Padding="0"
+                        AutomationProperties.Name="Reload reports"
+                        Background="Transparent"
+                        BorderThickness="0"
+                        Command="{Binding SearchCommand}"
+                        ToolTipService.ToolTip="Reload reports">
+                        <Grid>
+                            <FontIcon
+                                FontSize="16"
+                                Glyph="&#xE72C;"
+                                Visibility="{Binding IsSearching, Converter={StaticResource VisibleWhenFalse}}" />
+                            <ProgressRing
+                                Width="18"
+                                Height="18"
+                                IsActive="{Binding IsSearching}"
+                                Visibility="{Binding IsSearching, Converter={StaticResource VisibleWhenTrue}}" />
+                        </Grid>
+                    </Button>
+
+                    <!-- Settings: opens the settings dialog over the window. -->
+                    <Button
+                        Width="40"
+                        Height="36"
+                        Padding="0"
+                        AutomationProperties.Name="Settings"
+                        Background="Transparent"
+                        BorderThickness="0"
+                        Command="{Binding OpenSettingsCommand}"
+                        ToolTipService.ToolTip="Settings">
+                        <FontIcon FontSize="16" Glyph="&#xE713;" />
+                    </Button>
+                </StackPanel>
+            </Grid>
+
+            <!--
+                Which reports, and how they are laid out: the axis the columns split along, then
+                the app the reports are limited to. Both redraw the board, so they share a line.
+            -->
+            <Grid ColumnDefinitions="Auto,Auto,Auto,Auto,Auto,*,Auto" ColumnSpacing="12">
+                <TextBlock
+                    VerticalAlignment="Center"
+                    FontSize="14"
+                    Foreground="{StaticResource InkSecondaryBrush}"
+                    Text="Group by" />
+
+                <!-- Duplicates sit under their originals; this puts them on the board as well. -->
+                <ToggleButton
+                    Grid.Column="6"
+                    Padding="10,4"
+                    VerticalAlignment="Center"
+                    AutomationProperties.Name="Show duplicates on the board"
+                    IsChecked="{Binding ShowDuplicates, Mode=TwoWay}"
+                    ToolTipService.ToolTip="Show reports marked as duplicates on the board too, not only under their originals"
+                    Visibility="{Binding HasKnownDuplicates, Converter={StaticResource VisibleWhenTrue}}">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                        <FontIcon FontSize="13" Glyph="&#xE8C8;" />
+                        <TextBlock FontSize="14" Text="Duplicates" />
+                    </StackPanel>
+                </ToggleButton>
+
+                <!--
+                    A tag category (one column per tag carrying that prefix) or Status (one column
+                    per status); both answer the same question, so they share one box.
+                -->
+                <ComboBox
+                    x:Name="GroupByBox"
+                    Grid.Column="1"
+                    MinWidth="140"
+                    VerticalAlignment="Center"
+                    AutomationProperties.Name="Group by"
+                    ItemsSource="{Binding GroupCategories}"
+                    SelectedItem="{Binding GroupCategory, Mode=TwoWay}" />
+
+                <Rectangle
+                    Grid.Column="2"
+                    Width="1"
+                    Height="22"
+                    Margin="6,0"
+                    VerticalAlignment="Center"
+                    Fill="{StaticResource HairlineBrush}"
+                    Visibility="{Binding HasAppTagButtons, Converter={StaticResource VisibleWhenTrue}}" />
+
+                <!--
+                    One pill per App tag, plus Uncategorized, each with its count in a badge.
+                    The label carries no Foreground on purpose: a pressed toggle swaps its ink,
+                    and a colour set here would fight that.
+                -->
+                <ItemsControl
+                    x:Name="ChipRow"
+                    Grid.Column="3"
+                    VerticalAlignment="Center"
+                    ItemsSource="{Binding AppTagButtons}"
+                    Visibility="{Binding HasAppTagButtons, Converter={StaticResource VisibleWhenTrue}}">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <StackPanel Orientation="Horizontal" Spacing="8" />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <ToggleButton
+                                Padding="14,4,6,4"
+                                CornerRadius="16"
+                                IsChecked="{Binding IsSelected, Mode=TwoWay}">
+                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <TextBlock
+                                        VerticalAlignment="Center"
+                                        FontSize="14"
+                                        FontWeight="SemiBold"
+                                        Text="{Binding Label}" />
+                                    <Border
+                                        MinWidth="24"
+                                        Padding="7,1,7,2"
+                                        VerticalAlignment="Center"
+                                        Background="#24FFFFFF"
+                                        CornerRadius="10">
+                                        <TextBlock
+                                            HorizontalAlignment="Center"
+                                            FontSize="12"
+                                            Text="{Binding CountText}" />
+                                    </Border>
+                                </StackPanel>
+                            </ToggleButton>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+
+                <Rectangle
+                    Grid.Column="4"
+                    Width="1"
+                    Height="22"
+                    Margin="6,0"
+                    VerticalAlignment="Center"
+                    Fill="{StaticResource HairlineBrush}"
+                    Visibility="{Binding HasActiveFilters, Converter={StaticResource VisibleWhenTrue}}" />
+
+                <!--
+                    Every other filter in force: focused columns and a typed tag text, one pill
+                    each, removed with its X. Scrolls sideways if there are more than fit.
+                -->
+                <ScrollViewer
+                    Grid.Column="5"
+                    HorizontalScrollBarVisibility="Hidden"
+                    HorizontalScrollMode="Auto"
+                    VerticalScrollBarVisibility="Disabled"
+                    VerticalScrollMode="Disabled"
+                    Visibility="{Binding HasActiveFilters, Converter={StaticResource VisibleWhenTrue}}">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <FontIcon
+                            VerticalAlignment="Center"
+                            FontSize="13"
+                            Foreground="{StaticResource InkSecondaryBrush}"
+                            Glyph="&#xE71C;" />
+                        <ItemsControl VerticalAlignment="Center" ItemsSource="{Binding ActiveFilters}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <StackPanel Orientation="Horizontal" Spacing="8" />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border
+                                        Height="32"
+                                        Padding="14,0,4,0"
+                                        Background="{ThemeResource AccentFillColorDefaultBrush}"
+                                        CornerRadius="16">
+                                        <StackPanel Orientation="Horizontal" Spacing="4">
+                                            <TextBlock
+                                                VerticalAlignment="Center"
+                                                FontSize="14"
+                                                FontWeight="SemiBold"
+                                                Foreground="{ThemeResource TextOnAccentFillColorPrimaryBrush}"
+                                                Text="{Binding Label}" />
+                                            <Button
+                                                Width="24"
+                                                Height="24"
+                                                Padding="0"
+                                                VerticalAlignment="Center"
+                                                AutomationProperties.Name="{Binding ToolTip}"
+                                                Background="Transparent"
+                                                BorderThickness="0"
+                                                Command="{Binding RemoveCommand}"
+                                                CornerRadius="12"
+                                                ToolTipService.ToolTip="{Binding ToolTip}">
+                                                <FontIcon
+                                                    FontSize="10"
+                                                    Foreground="{ThemeResource TextOnAccentFillColorPrimaryBrush}"
+                                                    Glyph="&#xE711;" />
+                                            </Button>
+                                        </StackPanel>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <HyperlinkButton
+                            VerticalAlignment="Center"
+                            Command="{Binding ClearFiltersCommand}"
+                            Content="Clear all"
+                            Visibility="{Binding HasSeveralFilters, Converter={StaticResource VisibleWhenTrue}}" />
+                    </StackPanel>
+                </ScrollViewer>
+            </Grid>
+        </StackPanel>
+    </Border>
+</UserControl>

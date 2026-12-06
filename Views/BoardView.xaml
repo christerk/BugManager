@@ -1,0 +1,195 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<!-- The board: one column per tag or status, each scrolling its own cards. Drag and drop lives in the code-behind. -->
+<UserControl
+    x:Class="BugManager.Views.BoardView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:helpers="using:BugManager.Helpers">
+    <!--
+        One horizontal scroll, one column per tag, each column scrolling its own cards.
+        Vertical scrolling belongs to the ScrollViewer inside a column, not to the board: a
+        column is as tall as the window and its cards are what overflow.
+    -->
+    <!--
+        Transparent rather than no background, so the gaps between columns take a click too:
+        a click on empty board shuts the report pane (OnBoardTapped).
+    -->
+    <ScrollViewer
+        x:Name="BoardScroll"
+        Padding="16,0,16,16"
+        Background="Transparent"
+        Tapped="OnBoardTapped"
+        HorizontalScrollBarVisibility="Auto"
+        HorizontalScrollMode="Auto"
+        VerticalScrollMode="Disabled"
+        VerticalScrollBarVisibility="Disabled">
+        <ItemsControl
+            x:Name="Board"
+            ItemsSource="{Binding BoardGroups}">
+            <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                    <StackPanel Orientation="Horizontal" Spacing="12" />
+                </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                    <!-- A drop target: cards dragged here move to this column (see OnColumnDrop). -->
+                    <Border
+                        Width="{Binding ColumnWidth, Source={StaticResource Type}}"
+                        AllowDrop="True"
+                        DragLeave="OnColumnDragLeave"
+                        DragOver="OnColumnDragOver"
+                        Drop="OnColumnDrop"
+                        Style="{StaticResource BoardColumnBorderStyle}">
+                        <Grid RowDefinitions="Auto,*" RowSpacing="8">
+                            <!--
+                                The heading is the column's handle: drag it onto another
+                                column to move this one there, or right-click it for Move
+                                left / Move right / Reset. The order is kept per grouping.
+                            -->
+                            <Grid
+                                Background="Transparent"
+                                CanDrag="True"
+                                ColumnDefinitions="*,Auto,Auto"
+                                ColumnSpacing="6"
+                                DragStarting="OnColumnHeaderDragStarting"
+                                DropCompleted="OnColumnHeaderDropCompleted"
+                                RightTapped="OnColumnHeaderRightTapped"
+                                ToolTipService.ToolTip="Drag to reorder columns; right-click for more">
+                                <TextBlock
+                                    VerticalAlignment="Center"
+                                    Style="{StaticResource ColumnHeaderTextBlockStyle}" FontSize="{Binding ColumnHeader, Source={StaticResource Type}}"
+                                    Text="{Binding Title}"
+                                    ToolTipService.ToolTip="{Binding ToolTip}" />
+                                <TextBlock
+                                    Grid.Column="1"
+                                    VerticalAlignment="Center"
+                                    Style="{StaticResource MetaTextBlockStyle}" FontSize="{Binding CardMeta, Source={StaticResource Type}}"
+                                    Text="{Binding Bugs.Count}" />
+                                <!--
+                                    Focus: keep only this column's reports, as a filter that
+                                    stays when the board is regrouped. Hidden when that filter
+                                    is already on.
+                                -->
+                                <Button
+                                    Grid.Column="2"
+                                    Width="26"
+                                    Height="26"
+                                    Padding="0"
+                                    VerticalAlignment="Center"
+                                    AutomationProperties.Name="{Binding FocusToolTip}"
+                                    Background="Transparent"
+                                    BorderThickness="0"
+                                    Command="{Binding FocusCommand}"
+                                    ToolTipService.ToolTip="{Binding FocusToolTip}"
+                                    Visibility="{Binding CanFocus, Converter={StaticResource VisibleWhenTrue}}">
+                                    <FontIcon
+                                        FontSize="12"
+                                        Foreground="{StaticResource InkSecondaryBrush}"
+                                        Glyph="&#xE71C;" />
+                                </Button>
+                            </Grid>
+
+                            <!--
+                                PassToParent: a horizontal wheel over a column scrolls the
+                                board, not this column's cards.
+                            -->
+                            <ScrollViewer
+                                Grid.Row="1"
+                                helpers:HorizontalWheel.PassToParent="True"
+                                HorizontalScrollMode="Disabled"
+                                HorizontalScrollBarVisibility="Disabled"
+                                VerticalScrollBarVisibility="Auto">
+                                <ItemsControl ItemsSource="{Binding Bugs}">
+                                    <ItemsControl.ItemsPanel>
+                                        <ItemsPanelTemplate>
+                                            <StackPanel Spacing="8" />
+                                        </ItemsPanelTemplate>
+                                    </ItemsControl.ItemsPanel>
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <!--
+                                                A Button, so a card is reachable by Tab and fires
+                                                on Enter and Space. Its own command opens the
+                                                pane: WinUI 3 bindings have no FindAncestor, so
+                                                reaching the window's view model from a nested
+                                                template would mean an ElementName through two
+                                                template layers.
+                                            -->
+                                            <Button
+                                                AutomationProperties.Name="{Binding Title}"
+                                                CanDrag="True"
+                                                DragStarting="OnCardDragStarting"
+                                                Loaded="OnCardLoaded"
+                                                DropCompleted="OnCardDropCompleted"
+                                                AllowDrop="True"
+                                                DragOver="OnCardDragOver"
+                                                DragLeave="OnCardDragLeave"
+                                                Drop="OnCardDrop"
+                                                Command="{Binding SelectCommand}"
+                                                Style="{StaticResource BugCardButtonStyle}">
+                                                <StackPanel Spacing="7">
+                                                    <TextBlock
+                                                        MaxLines="3"
+                                                        Style="{StaticResource CardTitleTextBlockStyle}" FontSize="{Binding CardTitle, Source={StaticResource Type}}" LineHeight="{Binding CardTitleLineHeight, Source={StaticResource Type}}"
+                                                        Text="{Binding Title}"
+                                                        TextTrimming="CharacterEllipsis" />
+
+                                                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="7">
+                                                        <Ellipse
+                                                            Width="9"
+                                                            Height="9"
+                                                            Margin="0,1,0,0"
+                                                            VerticalAlignment="Center"
+                                                            Fill="{Binding Status, Converter={StaticResource StatusToBrush}}"
+                                                            ToolTipService.ToolTip="{Binding StatusLabel}" />
+                                                        <StackPanel
+                                                            Grid.Column="1"
+                                                            Orientation="Horizontal"
+                                                            Spacing="12">
+                                                            <TextBlock Style="{StaticResource MetaTextBlockStyle}" FontSize="{Binding CardMeta, Source={StaticResource Type}}" Text="{Binding PostsLabel}" />
+                                                            <TextBlock Style="{StaticResource MetaTextBlockStyle}" FontSize="{Binding CardMeta, Source={StaticResource Type}}" Text="{Binding ReportedLabel}" />
+                                                            <!-- Duplicates folded under this report. -->
+                                                            <Border
+                                                                Padding="6,0,6,1"
+                                                                VerticalAlignment="Center"
+                                                                Background="{ThemeResource SubtleFillColorSecondaryBrush}"
+                                                                BorderBrush="{StaticResource HairlineBrush}"
+                                                                BorderThickness="1"
+                                                                CornerRadius="8"
+                                                                ToolTipService.ToolTip="Reports marked as duplicates of this one, listed in its pane"
+                                                                Visibility="{Binding HasDuplicates, Converter={StaticResource VisibleWhenTrue}}">
+                                                                <TextBlock Style="{StaticResource MetaTextBlockStyle}" FontSize="{Binding CardMeta, Source={StaticResource Type}}" Text="{Binding DuplicatesLabel}" />
+                                                            </Border>
+                                                        </StackPanel>
+                                                    </Grid>
+
+                                                    <!-- On a duplicate that is on the board: what it duplicates, amber when that is closed. -->
+                                                    <TextBlock
+                                                        Style="{StaticResource MetaTextBlockStyle}" FontSize="{Binding CardMeta, Source={StaticResource Type}}"
+                                                        Text="{Binding PlainDuplicateNote}"
+                                                        Visibility="{Binding PlainDuplicateNote, Converter={StaticResource VisibleWhenText}}" />
+                                                    <StackPanel
+                                                        Orientation="Horizontal"
+                                                        Spacing="6"
+                                                        ToolTipService.ToolTip="The report this one duplicates is closed. Close this one too, or take the mark off."
+                                                        Visibility="{Binding IsOrphanedDuplicate, Converter={StaticResource VisibleWhenTrue}}">
+                                                        <FontIcon FontSize="12" Foreground="{StaticResource StatusNeedInfoBrush}" Glyph="&#xE7BA;" />
+                                                        <TextBlock
+                                                            FontSize="{Binding CardMeta, Source={StaticResource Type}}"
+                                                            Foreground="{StaticResource StatusNeedInfoBrush}"
+                                                            Text="{Binding DuplicateNote}" />
+                                                    </StackPanel>
+                                                </StackPanel>
+                                            </Button>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </ScrollViewer>
+                        </Grid>
+                    </Border>
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
+    </ScrollViewer>
+</UserControl>

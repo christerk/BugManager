@@ -1,0 +1,43 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Not part of the app. This project compiles the WinUI-free files straight out of the repository
+    (the app's own csproj excludes tools) and runs the checks in Program.cs, so the API, JSON and
+    BBCode layers can be verified without a XAML runtime. The command to run it is in README.md,
+    under "Verifying without Windows".
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <RootNamespace>BugManager.Verify</RootNamespace>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <NoWarn>CS1591</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="../../Models/*.cs" />
+    <Compile Include="../../Services/BbCode.cs" />
+    <Compile Include="../../Services/FumbblApiException.cs" />
+    <Compile Include="../../Services/FumbblBugClient.cs" />
+    <Compile Include="../../Services/SettingsStore.cs" />
+    <Compile Include="../../Services/CredentialStore.cs" />
+    <Compile Include="../../Services/OAuthTokenProvider.cs" />
+    <Compile Include="../../Services/FuzzySearch.cs" />
+    <Compile Include="../../Services/TranslationService.cs" />
+    <Compile Include="../../Services/VirtualTags.cs" />
+    <Compile Include="../../Services/Duplicates.cs" />
+    <Compile Include="../../ViewModels/*.cs" />
+    <Compile Include="../../Helpers/BoardStrip.cs" />
+    <Compile Include="Program.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Same version the app uses, so the generated view-model code is exercised identically. -->
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
+  </ItemGroup>
+
+</Project>

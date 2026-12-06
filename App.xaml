@@ -1,0 +1,284 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Application
+    x:Class="BugManager.App"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:helpers="using:BugManager.Helpers"
+    xmlns:vm="using:BugManager.ViewModels">
+    <Application.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <XamlControlsResources xmlns="using:Microsoft.UI.Xaml.Controls" />
+                <!-- Additional app resource dictionaries will go here -->
+            </ResourceDictionary.MergedDictionaries>
+
+            <!--
+                The adjustable text sizes. Text that should follow the settings panel binds its
+                FontSize (and LineHeight) to this with Source={StaticResource Type}; the sizes in the
+                styles below are the defaults that binding overrides.
+            -->
+            <vm:TypeScale x:Key="Type" />
+
+            <!-- Converters -->
+            <helpers:StatusToBrushConverter x:Key="StatusToBrush" />
+            <helpers:BoolToVisibilityConverter x:Key="VisibleWhenTrue" />
+            <helpers:BoolToVisibilityConverter x:Key="VisibleWhenFalse" Inverse="True" />
+            <!-- Thumbnails decode small; the viewer decodes at full size. -->
+            <helpers:ImageSourceConverter x:Key="ThumbnailSource" DecodePixelWidth="320" />
+            <helpers:ImageSourceConverter x:Key="FullImageSource" />
+            <helpers:StringToVisibilityConverter x:Key="VisibleWhenText" />
+            <helpers:ShadeToBrushConverter x:Key="ShadeToBrush" />
+            <helpers:BytesToImageConverter x:Key="BytesToImage" />
+
+            <!--
+                Reading palette. The framework's dark ramp is pure white (#FFFFFF) on a near-black
+                page, which measures 16.3:1 and tires the eyes over a long comment thread, so the
+                app sets its own ground and ink: a cool surface lifted off black, with ink that is
+                a shade warm rather than blue-white. Against the surfaces below the three text
+                levels measure 11.4, 7.5 and 5.0, all still clear of WCAG AA at the sizes used
+                here. Control chrome stays on the framework brushes so hover, pressed, selected and
+                disabled states keep working as Fluent intends.
+            -->
+            <SolidColorBrush x:Key="AppSurfaceBrush" Color="#23252B" />
+            <SolidColorBrush x:Key="ListSurfaceBrush" Color="#1E2025" />
+            <!-- The header band: a step above the page, like the pane, so it reads as the window's top. -->
+            <SolidColorBrush x:Key="HeaderSurfaceBrush" Color="#282B32" />
+            <SolidColorBrush x:Key="HairlineBrush" Color="#383B43" />
+            <SolidColorBrush x:Key="InkPrimaryBrush" Color="#E2DED7" />
+            <SolidColorBrush x:Key="InkSecondaryBrush" Color="#BAB5AC" />
+            <SolidColorBrush x:Key="InkTertiaryBrush" Color="#97938C" />
+
+            <!--
+                Status accents, keyed by the tracker's own status names. Mid-tone hues so the dot
+                reads against both light and dark backgrounds; the status is always spelled out in
+                text as well, so colour is never the only signal.
+            -->
+            <SolidColorBrush x:Key="StatusNeedInfoBrush" Color="#E8912D" />
+            <SolidColorBrush x:Key="StatusOpenBrush" Color="#A45DE0" />
+            <SolidColorBrush x:Key="StatusAcceptedBrush" Color="#3FA45B" />
+            <SolidColorBrush x:Key="StatusRetestBrush" Color="#3A8FD6" />
+            <SolidColorBrush x:Key="StatusClosedBrush" Color="#8A8A8A" />
+            <SolidColorBrush x:Key="StatusDefaultBrush" Color="#8A8A8A" />
+
+            <!--
+                Type ramp, one notch above the framework's own (caption 12 becomes 13, body 14
+                becomes 15, subtitle 20 becomes 22) and keyed by role rather than size. The reading
+                styles carry a fixed line height, which does more for comfort at 15px than the
+                extra pixel does; BlockLineHeight so a larger inline, such as a [size=6] in a
+                comment, still gets its own room instead of overlapping.
+            -->
+            <Style x:Key="MetaTextBlockStyle" TargetType="TextBlock" BasedOn="{StaticResource CaptionTextBlockStyle}">
+                <Setter Property="FontSize" Value="13" />
+                <Setter Property="Foreground" Value="{StaticResource InkSecondaryBrush}" />
+                <Setter Property="TextWrapping" Value="Wrap" />
+            </Style>
+
+            <!-- System events on a report: present but quiet. -->
+            <Style x:Key="NoteTextBlockStyle" TargetType="TextBlock" BasedOn="{StaticResource CaptionTextBlockStyle}">
+                <Setter Property="FontSize" Value="13" />
+                <Setter Property="FontStyle" Value="Italic" />
+                <Setter Property="Foreground" Value="{StaticResource InkTertiaryBrush}" />
+                <Setter Property="TextWrapping" Value="Wrap" />
+            </Style>
+
+            <!--
+                "Translate to English" on a report or comment: small and dim until pointed at, so it
+                is there when wanted and doesn't pull the eye from the text.
+            -->
+            <Style x:Key="TranslateLinkStyle" TargetType="HyperlinkButton" BasedOn="{StaticResource DefaultHyperlinkButtonStyle}">
+                <Setter Property="Padding" Value="4,0" />
+                <Setter Property="MinHeight" Value="0" />
+                <Setter Property="VerticalAlignment" Value="Center" />
+                <Setter Property="Opacity" Value="0.7" />
+                <Setter Property="FontStyle" Value="Italic" />
+            </Style>
+
+            <!-- Supporting copy: the result count, empty states, the error line. -->
+            <Style x:Key="LeadTextBlockStyle" TargetType="TextBlock" BasedOn="{StaticResource BodyTextBlockStyle}">
+                <Setter Property="FontSize" Value="15" />
+                <Setter Property="Foreground" Value="{StaticResource InkSecondaryBrush}" />
+                <Setter Property="TextWrapping" Value="Wrap" />
+            </Style>
+
+            <!-- Row titles and comment authors: short, strong, tight leading. -->
+            <Style x:Key="StrongTextBlockStyle" TargetType="TextBlock" BasedOn="{StaticResource BodyStrongTextBlockStyle}">
+                <Setter Property="FontSize" Value="15" />
+                <Setter Property="Foreground" Value="{StaticResource InkPrimaryBrush}" />
+                <Setter Property="LineHeight" Value="21" />
+                <Setter Property="LineStackingStrategy" Value="BlockLineHeight" />
+                <Setter Property="TextWrapping" Value="Wrap" />
+            </Style>
+
+            <!-- Report bodies and comments: the text worth settling into. -->
+            <Style x:Key="ReadTextBlockStyle" TargetType="TextBlock" BasedOn="{StaticResource BodyTextBlockStyle}">
+                <Setter Property="FontSize" Value="15" />
+                <Setter Property="Foreground" Value="{StaticResource InkPrimaryBrush}" />
+                <Setter Property="LineHeight" Value="22" />
+                <Setter Property="LineStackingStrategy" Value="BlockLineHeight" />
+                <Setter Property="TextWrapping" Value="Wrap" />
+            </Style>
+
+            <Style x:Key="SectionHeaderTextBlockStyle" TargetType="TextBlock" BasedOn="{StaticResource BodyStrongTextBlockStyle}">
+                <Setter Property="FontSize" Value="15" />
+                <Setter Property="Foreground" Value="{StaticResource InkSecondaryBrush}" />
+                <Setter Property="TextWrapping" Value="Wrap" />
+                <Setter Property="Margin" Value="0,0,0,6" />
+            </Style>
+
+            <!-- Pane headings and the empty-state invitation. -->
+            <Style x:Key="HeadingTextBlockStyle" TargetType="TextBlock" BasedOn="{StaticResource SubtitleTextBlockStyle}">
+                <Setter Property="FontSize" Value="22" />
+                <Setter Property="Foreground" Value="{StaticResource InkPrimaryBrush}" />
+                <Setter Property="TextWrapping" Value="Wrap" />
+            </Style>
+
+            <!-- The report's own title: the loudest thing on the window. -->
+            <Style x:Key="DetailTitleTextBlockStyle" TargetType="TextBlock" BasedOn="{StaticResource SubtitleTextBlockStyle}">
+                <Setter Property="FontSize" Value="26" />
+                <Setter Property="Foreground" Value="{StaticResource InkPrimaryBrush}" />
+                <Setter Property="LineHeight" Value="36" />
+                <Setter Property="LineStackingStrategy" Value="BlockLineHeight" />
+                <Setter Property="TextWrapping" Value="Wrap" />
+            </Style>
+
+            <!--
+                The board. Three levels rather than two, so grouping reads at a glance: the lane is
+                recessed (ListSurfaceBrush, same ground the old list sat on), the card lifts out of it,
+                and the slide-in pane is lifted again so it is unmistakably above the board. Card ink
+                stays on the top two text levels — on the hover surface the tertiary ink would fall to
+                3.9:1, under AA, so nothing on a card uses it.
+            -->
+            <CornerRadius x:Key="CardCornerRadius">8</CornerRadius>
+            <CornerRadius x:Key="ColumnCornerRadius">10</CornerRadius>
+            <SolidColorBrush x:Key="CardBrush" Color="#2A2D34" />
+            <SolidColorBrush x:Key="CardHoverBrush" Color="#333740" />
+            <SolidColorBrush x:Key="CardPressedBrush" Color="#24262C" />
+            <SolidColorBrush x:Key="DetailPanelBrush" Color="#262932" />
+
+            <!-- A card's report title: stronger than a row title, since a card is mostly that. -->
+            <Style x:Key="CardTitleTextBlockStyle" TargetType="TextBlock" BasedOn="{StaticResource BodyStrongTextBlockStyle}">
+                <Setter Property="FontSize" Value="16" />
+                <Setter Property="Foreground" Value="{StaticResource InkPrimaryBrush}" />
+                <Setter Property="LineHeight" Value="22" />
+                <Setter Property="LineStackingStrategy" Value="BlockLineHeight" />
+                <Setter Property="TextWrapping" Value="Wrap" />
+            </Style>
+
+            <!-- Column heading: names a whole lane, so it holds its own against the card titles. -->
+            <Style x:Key="ColumnHeaderTextBlockStyle" TargetType="TextBlock" BasedOn="{StaticResource BodyStrongTextBlockStyle}">
+                <Setter Property="FontSize" Value="15" />
+                <Setter Property="Foreground" Value="{StaticResource InkPrimaryBrush}" />
+                <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+            </Style>
+
+            <Style x:Key="BoardColumnBorderStyle" TargetType="Border">
+                <Setter Property="Width" Value="320" />
+                <Setter Property="VerticalAlignment" Value="Stretch" />
+                <Setter Property="Background" Value="{StaticResource ListSurfaceBrush}" />
+                <Setter Property="BorderBrush" Value="{StaticResource HairlineBrush}" />
+                <!-- As thick as the drop outline, which only recolours it, so nothing shifts when it lights. -->
+                <Setter Property="BorderThickness" Value="2" />
+                <Setter Property="CornerRadius" Value="{StaticResource ColumnCornerRadius}" />
+                <Setter Property="Padding" Value="10,10,10,12" />
+            </Style>
+
+            <!--
+                One report, as a card. The template is the app's own rather than the Fluent button's,
+                because a card is a surface, not a control-shaped grey rectangle — but it is still a
+                Button, so it takes focus, responds to Enter and Space, and gets the system focus
+                rectangle. Hover and press come from visual-state Setters, which override the resting
+                brush the style sets; the accent ring is a second border laid over the first, shown
+                when the report behind this card is the one open in the pane.
+            -->
+            <Style x:Key="BugCardButtonStyle" TargetType="Button">
+                <Setter Property="Background" Value="{StaticResource CardBrush}" />
+                <Setter Property="BorderBrush" Value="{StaticResource HairlineBrush}" />
+                <Setter Property="BorderThickness" Value="1" />
+                <Setter Property="Padding" Value="12,10,12,11" />
+                <Setter Property="HorizontalAlignment" Value="Stretch" />
+                <Setter Property="HorizontalContentAlignment" Value="Left" />
+                <Setter Property="VerticalContentAlignment" Value="Top" />
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="Button">
+                            <Grid>
+                                <Border
+                                    x:Name="Surface"
+                                    Padding="{TemplateBinding Padding}"
+                                    Background="{TemplateBinding Background}"
+                                    BorderBrush="{TemplateBinding BorderBrush}"
+                                    BorderThickness="{TemplateBinding BorderThickness}"
+                                    CornerRadius="{StaticResource CardCornerRadius}">
+                                    <ContentPresenter
+                                        HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                        VerticalAlignment="{TemplateBinding VerticalContentAlignment}" />
+                                </Border>
+
+                                <!--
+                                    The report that is open, ringed. This is a data binding inside a
+                                    control template, which resolves against the card's item: the ring
+                                    belongs to the report, not to the button.
+                                -->
+                                <Border
+                                    x:Name="OpenRing"
+                                    BorderBrush="{ThemeResource AccentTextFillColorPrimaryBrush}"
+                                    BorderThickness="2"
+                                    CornerRadius="{StaticResource CardCornerRadius}"
+                                    IsHitTestVisible="False"
+                                    Visibility="{Binding IsSelected, Converter={StaticResource VisibleWhenTrue}}" />
+
+                                <VisualStateManager.VisualStateGroups>
+                                    <VisualStateGroup x:Name="CommonStates">
+                                        <VisualState x:Name="Normal" />
+                                        <VisualState x:Name="PointerOver">
+                                            <VisualState.Setters>
+                                                <Setter Target="Surface.Background" Value="{StaticResource CardHoverBrush}" />
+                                            </VisualState.Setters>
+                                        </VisualState>
+                                        <VisualState x:Name="Pressed">
+                                            <VisualState.Setters>
+                                                <Setter Target="Surface.Background" Value="{StaticResource CardPressedBrush}" />
+                                                <Setter Target="Surface.BorderBrush" Value="{StaticResource InkTertiaryBrush}" />
+                                            </VisualState.Setters>
+                                        </VisualState>
+                                        <VisualState x:Name="Disabled">
+                                            <VisualState.Setters>
+                                                <Setter Target="Surface.Opacity" Value="0.5" />
+                                            </VisualState.Setters>
+                                        </VisualState>
+                                    </VisualStateGroup>
+                                </VisualStateManager.VisualStateGroups>
+                            </Grid>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+
+            <!--
+                An image attachment as a clickable thumbnail: cropped to fill its tile, enlarged in the
+                window's viewer on click. Shared by the written report and every comment.
+            -->
+            <DataTemplate x:Key="ImageThumbnailTemplate">
+                <Button
+                    Width="160"
+                    Height="110"
+                    Padding="0"
+                    AutomationProperties.Name="{Binding Label}"
+                    Command="{Binding ViewCommand}"
+                    CornerRadius="6"
+                    ToolTipService.ToolTip="Click to enlarge">
+                    <Grid>
+                        <!-- Shows until the picture has arrived and covers it. -->
+                        <FontIcon
+                            FontSize="20"
+                            Foreground="{StaticResource InkTertiaryBrush}"
+                            Glyph="&#xEB9F;" />
+                        <Image
+                            Source="{Binding ImageUri, Converter={StaticResource ThumbnailSource}}"
+                            Stretch="UniformToFill" />
+                    </Grid>
+                </Button>
+            </DataTemplate>
+        </ResourceDictionary>
+    </Application.Resources>
+</Application>

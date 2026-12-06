@@ -1,0 +1,33 @@
+[
+  {
+    "id": "4700",
+    "ref": null,
+    "status": "open",
+    "reportDate": "2026-06-02 18:41:07",
+    "title": "Dodge and Accurate both counted towards the same roll",
+    "score": "2",
+    "text": "The player has both skills from the same star, and the roll paid for each of them separately.",
+    "numPosts": 3,
+    "newPosts": 0,
+    "lastPost": 4001,
+    "tags": [
+      ["Skill / Accurate", null],
+      ["Skill / Dodge", null]
+    ]
+  },
+  {
+    "id": "4701",
+    "ref": null,
+    "status": "retest",
+    "reportDate": "2026-05-11 09:15:44",
+    "title": "Kickoff table missing from the new team sheet",
+    "score": "0",
+    "text": "Filed against the 2025 rules and carries no skill tag at all.",
+    "numPosts": 1,
+    "newPosts": 0,
+    "lastPost": 3988,
+    "tags": [
+      ["Version / 2025", null]
+    ]
+  }
+]
