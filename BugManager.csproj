@@ -37,9 +37,9 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <!-- Pinned to the verified-restored stable release (2026-12-05). -->
-    <PackageReference Include="Microsoft.WindowsAppSDK" Version="1.7.260224002" />
-    <PackageReference Include="Microsoft.Windows.SDK.BuildTools" Version="10.0.22621.*" />
+    <!-- Pinned to the stable releases the app was last verified on (2026-12-06). -->
+    <PackageReference Include="Microsoft.WindowsAppSDK" Version="2.7.0" />
+    <PackageReference Include="Microsoft.Windows.SDK.BuildTools" Version="10.0.28000.3231" />
     <!-- MVVM base classes + [ObservableProperty]/[RelayCommand] source generators. -->
     <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
   </ItemGroup>

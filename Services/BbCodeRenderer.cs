@@ -17,7 +17,7 @@ namespace BugManager.Services;
 /// <list type="bullet">
 /// <item>
 /// <description>
-/// <c>[s]</c> renders as plain text. <c>TextElement.TextDecorations</c> does exist in the 1.7
+/// <c>[s]</c> renders as plain text. <c>TextElement.TextDecorations</c> does exist in the
 /// Windows App SDK and is inherited by <see cref="Span"/>, but nothing documents whether the text
 /// renderer honours it per inline, and this file cannot be compiled outside Windows — so striking
 /// text stays on the list of things to try rather than going in unverified.

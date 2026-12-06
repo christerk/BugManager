@@ -65,7 +65,7 @@ tidy() {
 
 if "$dotnet" build "$work/BugManager.csproj" "$@" >"$log" 2>&1; then
     tidy warning | grep -v MVVMTK0045 | sed 's/^/  warn  /' || true
-    echo "  ok      every .cs file compiles against the Windows App SDK 1.7 references"
+    echo "  ok      every .cs file compiles against the Windows App SDK references"
     echo "          (MVVMTK0045 advisories suppressed; VERBOSE=1 to see everything)"
 else
     tidy error | sed 's/^/  ERROR  /' || tail -20 "$log"

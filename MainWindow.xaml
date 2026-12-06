@@ -7,7 +7,7 @@
     xmlns:views="using:BugManager.Views"
     Title="BugManager — FUMBBL bug tracker">
     <!--
-        Window size is set in code: Microsoft.UI.Xaml.Window has no Width/Height in the 1.7
+        Window size is set in code: Microsoft.UI.Xaml.Window has no Width/Height in the
         Windows App SDK, so AppWindow.Resize is the way to open at a usable size.
     -->
 
