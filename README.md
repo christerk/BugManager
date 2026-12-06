@@ -143,3 +143,8 @@ into `artifacts\BugManager-<version>-x64.msi` and `-setup.exe`. The version come
 - `[s]` isn't rendered. Quotes and `[code]` get no indent or background.
 - The pane and columns can't be resized by dragging.
 - Dark theme only.
+
+## License
+
+[MIT](LICENSE). The license also comes with every install, as `LICENSE.txt` in the
+install folder.

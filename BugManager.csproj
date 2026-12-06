@@ -48,6 +48,8 @@
     <!-- Bee.png is the original drawing; AppIcon.png/.ico are it cropped and centred on a square. -->
     <Content Include="Assets\AppIcon.png;Assets\AppIcon.ico" CopyToOutputDirectory="PreserveNewest" />
     <None Include="Assets\Bee.png" />
+    <!-- The MIT license, beside the .exe in every build and install. -->
+    <Content Include="LICENSE" Link="LICENSE.txt" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
 </Project>
