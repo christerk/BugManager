@@ -344,6 +344,7 @@ public sealed partial class MainViewModel : ObservableObject
         Translator = translator ?? new TranslationService();
         Translation = new TranslationSettingsViewModel(Translator, translationKey ?? new InMemoryCredentialStore(), restore?.TranslationBaseUrl, restore?.TranslationModel);
         InitializeVirtualTags(restore);
+        InitializeViews(restore);
         _showDuplicates = restore?.ShowDuplicates ?? false;
         _detailText = new TranslatableText(string.Empty, Translator);
         Account = new AccountViewModel(credentials ?? new InMemoryCredentialStore(), _client, restore?.TokenEndpoint);
@@ -387,16 +388,7 @@ public sealed partial class MainViewModel : ObservableObject
             }
         }
 
-        var filter = restore?.AppFilter?.Trim();
-        if (string.Equals(filter, UserSettings.UncategorizedFilter, StringComparison.Ordinal))
-        {
-            _activeTagButton = new AppTagButtonViewModel(null, OnAppTagButtonToggled);
-        }
-        else if (!string.IsNullOrEmpty(filter))
-        {
-            // A stand-in until the vocabulary brings the real buttons, which then press its twin.
-            _activeTagButton = new AppTagButtonViewModel(filter, OnAppTagButtonToggled);
-        }
+        _activeTagButton = StandInButton(restore?.AppFilter);
 
         // The "nothing here" messages depend on collection contents, which don't raise property
         // changed events on their own.
@@ -471,6 +463,7 @@ public sealed partial class MainViewModel : ObservableObject
         }
 
         RebuildBoard();
+        RefreshCurrentView();
     }
 
     /// <summary>
@@ -696,18 +689,14 @@ public sealed partial class MainViewModel : ObservableObject
     public UserSettings CaptureSettings(UserSettings? basedOn = null) => (basedOn ?? new UserSettings()) with
     {
         GroupBy = GroupCategory,
-        AppFilter = _activeTagButton switch
-        {
-            null => null,
-            { IsUncategorized: true } => UserSettings.UncategorizedFilter,
-            var button => button.TagName,
-        },
+        AppFilter = CurrentAppFilter(),
         Focus = _focusFilters.Count == 0 ? null : _focusFilters.Select(focus => focus.Serialize()).ToList(),
         HiddenCategories = HiddenCategories,
         TokenEndpoint = Account.TokenEndpointSetting,
         TranslationBaseUrl = Translation.BaseUrlSetting,
         VirtualTags = _virtualTags.Count == 0 ? null : _virtualTags,
         ShowDuplicates = ShowDuplicates ? true : null,
+        Views = _views.Count == 0 ? null : _views.ToList(),
         TranslationModel = Translation.ModelSetting,
         ColumnOrder = _columnOrders.Count == 0
             ? null

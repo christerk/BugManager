@@ -71,6 +71,10 @@ public sealed record UserSettings
     [JsonPropertyName("showDuplicates")]
     public bool? ShowDuplicates { get; init; }
 
+    /// <summary>Saved views, in the order they were first saved. Null for none.</summary>
+    [JsonPropertyName("views")]
+    public IReadOnlyList<SavedView>? Views { get; init; }
+
     /// <summary>Base text size on the board's cards and column headings, in view pixels. Null for the default.</summary>
     [JsonPropertyName("boardTextSize")]
     public double? BoardTextSize { get; init; }
@@ -78,6 +82,31 @@ public sealed record UserSettings
     /// <summary>Base text size of the report pane's reading text, in view pixels. Null for the default.</summary>
     [JsonPropertyName("readingTextSize")]
     public double? ReadingTextSize { get; init; }
+}
+
+/// <summary>
+/// A named set of board filters, recalled in one click: the grouping, the app button, the column
+/// filters, the search and whether duplicates show. Each field is spelled as in <see cref="UserSettings"/>.
+/// </summary>
+public sealed record SavedView
+{
+    [JsonPropertyName("name")]
+    public string Name { get; init; } = string.Empty;
+
+    [JsonPropertyName("groupBy")]
+    public string? GroupBy { get; init; }
+
+    [JsonPropertyName("appFilter")]
+    public string? AppFilter { get; init; }
+
+    [JsonPropertyName("focus")]
+    public IReadOnlyList<string>? Focus { get; init; }
+
+    [JsonPropertyName("search")]
+    public string? Search { get; init; }
+
+    [JsonPropertyName("showDuplicates")]
+    public bool? ShowDuplicates { get; init; }
 }
 
 /// <summary>

@@ -41,6 +41,10 @@ public sealed partial class MainViewModel
         {
             ApplyTagFilter(_detailItem?.Id);
         }
+        else
+        {
+            RefreshCurrentView();
+        }
     }
 
     /// <summary>The report <paramref name="bugId"/> is marked as a duplicate of, or null.</summary>

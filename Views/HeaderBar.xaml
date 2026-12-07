@@ -128,15 +128,43 @@
             </Grid>
 
             <!--
-                Which reports, and how they are laid out: the axis the columns split along, then
-                the app the reports are limited to. Both redraw the board, so they share a line.
+                Which reports, and how they are laid out: the saved view, the axis the columns split
+                along, then the app the reports are limited to. All redraw the board, so they share a line.
             -->
             <Grid ColumnDefinitions="Auto,Auto,Auto,Auto,Auto,*,Auto" ColumnSpacing="12">
-                <TextBlock
-                    VerticalAlignment="Center"
-                    FontSize="14"
-                    Foreground="{StaticResource InkSecondaryBrush}"
-                    Text="Group by" />
+                <StackPanel Orientation="Horizontal" Spacing="12">
+                    <!--
+                        Saved views: named after the view the filters match, or just "Views". The menu
+                        is built on each click (OnViewsClick), from the views as they are then.
+                    -->
+                    <Button
+                        x:Name="ViewsButton"
+                        Padding="10,4,8,4"
+                        VerticalAlignment="Center"
+                        AutomationProperties.Name="Saved views"
+                        Click="OnViewsClick"
+                        ToolTipService.ToolTip="Saved views: switch to one, or save the filters in force">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <FontIcon FontSize="13" Glyph="&#xE728;" />
+                            <TextBlock
+                                MaxWidth="180"
+                                FontSize="14"
+                                Text="{Binding ViewsLabel}"
+                                TextTrimming="CharacterEllipsis" />
+                            <FontIcon FontSize="10" Glyph="&#xE70D;" />
+                        </StackPanel>
+                    </Button>
+                    <Rectangle
+                        Width="1"
+                        Height="22"
+                        VerticalAlignment="Center"
+                        Fill="{StaticResource HairlineBrush}" />
+                    <TextBlock
+                        VerticalAlignment="Center"
+                        FontSize="14"
+                        Foreground="{StaticResource InkSecondaryBrush}"
+                        Text="Group by" />
+                </StackPanel>
 
                 <!-- Duplicates sit under their originals; this puts them on the board as well. -->
                 <ToggleButton

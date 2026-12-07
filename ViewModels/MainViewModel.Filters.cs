@@ -122,6 +122,54 @@ public sealed partial class MainViewModel
         ApplyTagFilter();
     }
 
+    /// <summary>The pressed app button as the settings spell it: a full tag, <see cref="UserSettings.UncategorizedFilter"/>, or null.</summary>
+    private string? CurrentAppFilter() => _activeTagButton switch
+    {
+        null => null,
+        { IsUncategorized: true } => UserSettings.UncategorizedFilter,
+        var button => button.TagName,
+    };
+
+    /// <summary>
+    /// A button standing in for a remembered filter until the vocabulary brings the real buttons, which
+    /// then press its twin (<see cref="SetAppTagButtons"/>). Null for no filter.
+    /// </summary>
+    private AppTagButtonViewModel? StandInButton(string? filter)
+    {
+        filter = filter?.Trim();
+        return string.IsNullOrEmpty(filter) ? null
+            : string.Equals(filter, UserSettings.UncategorizedFilter, StringComparison.Ordinal) ? new AppTagButtonViewModel(null, OnAppTagButtonToggled)
+            : new AppTagButtonViewModel(filter, OnAppTagButtonToggled);
+    }
+
+    /// <summary>
+    /// Presses the button for <paramref name="filter"/> (settings spelling) and releases the rest, without
+    /// redrawing; null releases them all. Before the buttons exist the filter waits in a stand-in.
+    /// </summary>
+    private void PressAppFilter(string? filter)
+    {
+        if (AppTagButtons.Count == 0)
+        {
+            _activeTagButton = StandInButton(filter);
+            return;
+        }
+
+        filter = filter?.Trim();
+        var match = string.IsNullOrEmpty(filter) ? null : AppTagButtons.FirstOrDefault(button =>
+            button.IsUncategorized
+                ? string.Equals(filter, UserSettings.UncategorizedFilter, StringComparison.Ordinal)
+                : string.Equals(button.TagName, filter, StringComparison.OrdinalIgnoreCase));
+
+        _syncingButtons = true;
+        foreach (var button in AppTagButtons)
+        {
+            button.IsSelected = ReferenceEquals(button, match);
+        }
+
+        _syncingButtons = false;
+        _activeTagButton = match;
+    }
+
     /// <summary>
     /// Handles a press. One button at a time, and pressing the one already down releases it. The
     /// search box is a separate filter and keeps its text either way.
@@ -206,6 +254,7 @@ public sealed partial class MainViewModel
         }
 
         RefreshDuplicatePane();
+        RefreshCurrentView();
     }
 
     /// <summary>Every focus filter holds.</summary>

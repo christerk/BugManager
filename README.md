@@ -1,4 +1,4 @@
-﻿# BugManager
+# BugManager
 
 A Windows desktop app for working through the [FUMBBL](https://fumbbl.com) bug
 tracker. Open reports are shown as cards on a board, and clicking one slides the
@@ -43,6 +43,12 @@ reorder the columns; the order is remembered per grouping.
   who posted, and it tolerates small typos.
 - Active filters show as pills you can remove.
 
+**Saved views.** The *Views* button at the start of the filter row saves the
+filters in force under a name: Group by, the app button, column filters, the search
+and the Duplicates toggle. Pick a view from the same menu to switch to it. The button
+shows the name of the view the board matches, and goes back to *Views* when you
+change a filter. Saving under an existing name replaces that view.
+
 **Reading a report.** Click a card. The pane shows the report's fields, linked
 reports, the text and the thread, with BBCode rendered and pictures you can click
 to enlarge. Links to other bug reports open in the pane, and *Back* returns. Close
@@ -82,7 +88,7 @@ A 💬 link then translates a report or comment into English. The API key is kep
 Credential Manager.
 
 **Other settings.** Text sizes for the board and the pane, and which categories
-appear in Group by. These, plus the grouping, filters and column order, are saved
+appear in Group by. These, plus the grouping, filters, column order and saved views, are saved
 in `%LOCALAPPDATA%\BugManager\settings.json`.
 
 ## The FUMBBL API

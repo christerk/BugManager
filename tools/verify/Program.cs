@@ -116,6 +116,7 @@ public static class Program
                     await CommentTests(root);
                     await VirtualTagTests(root);
                     await DuplicateTests(root);
+                    await SavedViewTests(root);
                     return true;
                 });
             }
@@ -1245,6 +1246,84 @@ public static class Program
     }
 
     /// <summary>A column's focus button: a filter that outlives the grouping, shown and removed as a pill.</summary>
+    private static async Task SavedViewTests(string root)
+    {
+        Console.WriteLine("== saved views ==");
+        var vm = new MainViewModel(new FumbblBugClient(apiRoot: root), ShowEveryCategory);
+        await vm.StartAsync();
+        Check(!vm.HasSavedViews && vm.CurrentView is null && vm.ViewsLabel == "Views", "no views to start with", vm.ViewsLabel);
+        Check(!vm.SaveView("   ") && !vm.HasSavedViews, "a blank name saves nothing", string.Empty);
+
+        // A view: Skill columns, Uncategorized pressed, the Ungrouped column focused, a search.
+        vm.GroupCategory = "Skill";
+        vm.AppTagButtons.Single(b => b.IsUncategorized).IsSelected = true;
+        vm.BoardGroups[^1].FocusCommand.Execute(null);
+        vm.SearchText = "root";
+        vm.ApplySearch();
+        var narrowed = vm.Bugs.Count;
+        Check(vm.SaveView(" Triage ") && vm.CurrentView?.Name == "Triage" && vm.ViewsLabel == "Triage", "saving names the board's view, trimmed", vm.ViewsLabel);
+        var triage = vm.FindView("TRIAGE");
+        Check(triage is { GroupBy: "Skill", AppFilter: UserSettings.UncategorizedFilter, Search: "root" } && triage.Focus is ["notag:Skill"], "the view holds every filter, found whatever the case", triage?.ToString() ?? "null");
+
+        // Changing any filter leaves the view; changing it back finds it again.
+        vm.GroupCategory = MainViewModel.StatusAxis;
+        Check(vm.CurrentView is null && vm.ViewsLabel == "Views", "regrouping leaves the view", vm.ViewsLabel);
+        vm.GroupCategory = "Skill";
+        Check(vm.CurrentView?.Name == "Triage", "and regrouping back is on it again", vm.ViewsLabel);
+        vm.ShowDuplicates = true;
+        Check(vm.CurrentView is null, "the Duplicates toggle is part of the view", string.Empty);
+        vm.ShowDuplicates = false;
+        vm.SearchText = "  ROOT ";
+        vm.ApplySearch();
+        Check(vm.CurrentView?.Name == "Triage", "a search differing only in spacing and case is the same view", vm.ViewsLabel);
+
+        // A second view, then switching between the two.
+        vm.ClearFiltersCommand.Execute(null);
+        vm.AppTagButtons.Single(b => b.IsUncategorized).IsSelected = false;
+        vm.GroupCategory = MainViewModel.StatusAxis;
+        vm.SaveView("Everything");
+        Check(vm.SavedViews.Select(v => v.Name).SequenceEqual(new[] { "Triage", "Everything" }) && vm.Bugs.Count == 6, "views list in the order saved", string.Join(",", vm.SavedViews.Select(v => v.Name)));
+
+        vm.ApplyView(vm.FindView("Triage")!);
+        Check(vm.GroupCategory == "Skill" && vm.Bugs.Count == narrowed && vm.SearchText == "root" && vm.CurrentView?.Name == "Triage", "applying a view brings back all of it", vm.GroupCategory + " " + vm.Bugs.Count + "/" + narrowed);
+        Check(vm.AppTagButtons.Count(b => b.IsSelected) == 1 && vm.AppTagButtons.Single(b => b.IsSelected).IsUncategorized, "its app button shows pressed, and only it", string.Join(",", vm.AppTagButtons.Where(b => b.IsSelected).Select(b => b.Label)));
+        Check(vm.ActiveFilters.Select(f => f.Label).SequenceEqual(new[] { "No Skill tag", "Search: root" }), "and its pills", string.Join(",", vm.ActiveFilters.Select(f => f.Label)));
+
+        vm.ApplyView(vm.FindView("everything")!);
+        Check(vm.GroupCategory == MainViewModel.StatusAxis && vm.Bugs.Count == 6 && !vm.HasActiveFilters && vm.AppTagButtons.All(b => !b.IsSelected) && vm.SearchText.Length == 0, "applying another view replaces every filter", vm.Bugs.Count + " " + string.Join(",", vm.ActiveFilters.Select(f => f.Label)));
+        Check(vm.CurrentView?.Name == "Everything", "and the board is on it", vm.ViewsLabel);
+
+        // Saving under a taken name replaces that view in its place.
+        vm.GroupCategory = "Skill";
+        vm.SaveView("triage");
+        Check(vm.SavedViews.Count == 2 && vm.SavedViews[0].Name == "triage" && vm.SavedViews[0].Focus is null && vm.CurrentView == vm.SavedViews[0], "a taken name is replaced in place", string.Join(",", vm.SavedViews.Select(v => v.Name)));
+
+        // A view asking for a grouping hidden from Group by shows it again.
+        vm.SetCategoryHidden("Severity", true);
+        var severity = vm.CaptureSettings().Views![0] with { Name = "By severity", GroupBy = "Severity" };
+        vm.ApplyView(severity);
+        Check(vm.GroupCategory == "Severity" && vm.GroupCategories.Contains("Severity"), "a hidden grouping comes back for the view", vm.GroupCategory ?? "null");
+
+        // Remembered between runs; nameless and repeated names dropped on the way in.
+        var captured = vm.CaptureSettings();
+        Check(captured.Views is { Count: 2 }, "views are captured", captured.Views?.Count.ToString() ?? "null");
+        var again = new MainViewModel(new FumbblBugClient(apiRoot: root), captured with
+        {
+            Views = captured.Views!.Concat(new[] { new SavedView { Name = " " }, new SavedView { Name = "EVERYTHING" } }).ToList(),
+        });
+        Check(again.SavedViews.Select(v => v.Name).SequenceEqual(new[] { "triage", "Everything" }), "and restored, without blank or repeated names", string.Join(",", again.SavedViews.Select(v => v.Name)));
+
+        vm.DeleteView(vm.FindView("Everything")!);
+        Check(vm.SavedViews.Count == 1 && vm.FindView("Everything") is null, "a view can be deleted", string.Join(",", vm.SavedViews.Select(v => v.Name)));
+        Check(new MainViewModel().CaptureSettings().Views is null, "no views, nothing saved", string.Empty);
+
+        // A view applied before the vocabulary arrives keeps its app filter until the buttons do.
+        var early = new MainViewModel(new FumbblBugClient(apiRoot: root), ShowEveryCategory);
+        early.ApplyView(new SavedView { Name = "FFB", AppFilter = "App / FFB" });
+        await early.StartAsync();
+        Check(early.AppTagButtons.SingleOrDefault(b => b.IsSelected)?.TagName == "App / FFB", "an early view's app button is pressed once it exists", string.Join(",", early.AppTagButtons.Where(b => b.IsSelected).Select(b => b.Label)));
+    }
+
     private static async Task FocusTests(string root)
     {
         Console.WriteLine("== column focus and filter pills ==");
